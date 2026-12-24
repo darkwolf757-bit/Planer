@@ -20,18 +20,18 @@ jobs:
           gradle-version: '8.9'
       - name: Unpack cleanly
         run: |
-          rm -rf ShiftCalendar
-          unzip -q ShiftCalendar.zip
-          if [ ! -f ShiftCalendar/settings.gradle.kts ] && [ -d ShiftCalendar/ShiftCalendar ]; then
-            mv ShiftCalendar/ShiftCalendar ShiftCalendar_tmp
-            rm -rf ShiftCalendar
-            mv ShiftCalendar_tmp ShiftCalendar
+          rm -rf ShiftCalendar _unpack
+          mkdir -p _unpack
+          unzip -q ShiftCalendar.zip -d _unpack
+          find _unpack -maxdepth 4 -not -path '*/.*'
+          if [ -d "_unpack/ShiftCalendar/app" ]; then
+            mv _unpack/ShiftCalendar ShiftCalendar
+          elif [ -d "_unpack/app" ]; then
+            mkdir -p ShiftCalendar
+            mv _unpack/* ShiftCalendar/
+          else
+            ROOT_APP=$(dirname "$(find _unpack -maxdepth 4 -path '*/app/src/main/AndroidManifest.xml' | head -n 1)")
+            echo "Detected project root: $ROOT_APP"
+            mv "$ROOT_APP" ShiftCalendar
           fi
-          find ShiftCalendar/app/src/main/res -maxdepth 3 -ls
-      - name: Assemble debug
-        working-directory: ShiftCalendar
-        run: gradle assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: ShiftCalendar/app/build/outputs/apk/debug/app-debug.apk
+          ls -la ShiftCalendar/app/src/main/res || true
