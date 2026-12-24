@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,38 +13,19 @@ jobs:
             -o ShiftCalendar.zip \
             "https://api.github.com/repos/${{ github.repository }}/contents/ShiftCalendar.zip"
           unzip -tq ShiftCalendar.zip
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unpack and fix manifest icon
+      - name: Build
         run: |
-          rm -rf ShiftCalendar _unpack
-          mkdir -p _unpack
-          unzip -q ShiftCalendar.zip -d _unpack
-          if [ -d "_unpack/ShiftCalendar/app" ]; then
-            mv _unpack/ShiftCalendar ShiftCalendar
-          elif [ -d "_unpack/app" ]; then
-            mkdir -p ShiftCalendar
-            mv _unpack/* ShiftCalendar/
-          else
-            ROOT_APP=$(dirname "$(find _unpack -maxdepth 5 -path '*/app/src/main/AndroidManifest.xml' | head -n 1)")
-            mv "$ROOT_APP" ShiftCalendar
-          fi
-          MANIFEST=$(find ShiftCalendar -path '*/app/src/main/AndroidManifest.xml' | head -n 1)
-          echo "Manifest: $MANIFEST"
-          sed -i 's|@mipmap/ic_launcher_round|@android:drawable/sym_def_app_icon|g; s|@mipmap/ic_launcher|@android:drawable/sym_def_app_icon|g' "$MANIFEST"
-      - name: Assemble debug
-        run: |
-          PROJ_DIR=$(dirname "$(find ShiftCalendar -maxdepth 3 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)")
-          echo "Gradle root: $PROJ_DIR"
-          gradle -p "$PROJ_DIR" assembleDebug --console=plain --stacktrace
-          find ShiftCalendar -name "*.apk" -ls
+          unzip -q ShiftCalendar.zip
+          gradle -p ShiftCalendar assembleDebug --console=plain --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: ShiftCalendar/**/*.apk
+          path: ShiftCalendar/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
