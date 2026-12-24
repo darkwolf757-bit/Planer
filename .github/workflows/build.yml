@@ -23,7 +23,6 @@ jobs:
           rm -rf ShiftCalendar _unpack
           mkdir -p _unpack
           unzip -q ShiftCalendar.zip -d _unpack
-          find _unpack -maxdepth 4 -not -path '*/.*'
           if [ -d "_unpack/ShiftCalendar/app" ]; then
             mv _unpack/ShiftCalendar ShiftCalendar
           elif [ -d "_unpack/app" ]; then
@@ -34,4 +33,14 @@ jobs:
             echo "Detected project root: $ROOT_APP"
             mv "$ROOT_APP" ShiftCalendar
           fi
-          ls -la ShiftCalendar/app/src/main/res || true
+      - name: Assemble debug
+        run: |
+          PROJ_DIR=$(dirname "$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1)")
+          echo "Gradle root: $PROJ_DIR"
+          gradle -p "$PROJ_DIR" assembleDebug --stacktrace
+          find . -name "*.apk" -ls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: "**/app-debug.apk"
+          if-no-files-found: error
