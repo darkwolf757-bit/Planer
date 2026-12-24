@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unpack cleanly
+      - name: Unpack and fix manifest icon
         run: |
           rm -rf ShiftCalendar _unpack
           mkdir -p _unpack
@@ -29,18 +29,20 @@ jobs:
             mkdir -p ShiftCalendar
             mv _unpack/* ShiftCalendar/
           else
-            ROOT_APP=$(dirname "$(find _unpack -maxdepth 4 -path '*/app/src/main/AndroidManifest.xml' | head -n 1)")
-            echo "Detected project root: $ROOT_APP"
+            ROOT_APP=$(dirname "$(find _unpack -maxdepth 5 -path '*/app/src/main/AndroidManifest.xml' | head -n 1)")
             mv "$ROOT_APP" ShiftCalendar
           fi
+          MANIFEST=$(find ShiftCalendar -path '*/app/src/main/AndroidManifest.xml' | head -n 1)
+          echo "Manifest: $MANIFEST"
+          sed -i 's|@mipmap/ic_launcher_round|@android:drawable/sym_def_app_icon|g; s|@mipmap/ic_launcher|@android:drawable/sym_def_app_icon|g' "$MANIFEST"
       - name: Assemble debug
         run: |
-          PROJ_DIR=$(dirname "$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1)")
+          PROJ_DIR=$(dirname "$(find ShiftCalendar -maxdepth 3 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)")
           echo "Gradle root: $PROJ_DIR"
-          gradle -p "$PROJ_DIR" assembleDebug --stacktrace
-          find . -name "*.apk" -ls
+          gradle -p "$PROJ_DIR" assembleDebug --console=plain --stacktrace
+          find ShiftCalendar -name "*.apk" -ls
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: "**/app-debug.apk"
+          path: ShiftCalendar/**/*.apk
           if-no-files-found: error
