@@ -93,13 +93,12 @@ fun FoxBar(page: Int, glass: GraphicsLayer, onPick: (Int) -> Unit) = BoxWithCons
     val context = androidx.compose.ui.platform.LocalContext.current
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val full = maxWidth
-    val middle = 64.dp
+    val middle = 76.dp
     val side = (full - middle) / 2
     fun center(i: Int) = when (i) {
-        0 -> side / 2 * 0.5f
-        1 -> side / 2 * 1.5f
+        0, 1, 2 -> side / 3 * (i + 0.5f)
         4 -> full / 2
-        2 -> full / 2 + middle / 2 + side / 4
+        3 -> full / 2 + middle / 2 + side / 4
         else -> full - side / 4
     }
     var from by remember { mutableStateOf(center(page)) }
@@ -119,33 +118,25 @@ fun FoxBar(page: Int, glass: GraphicsLayer, onPick: (Int) -> Unit) = BoxWithCons
     }
     @Composable
     fun RowScope.Item(i: Int, name: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-        Column(Modifier.weight(1f).clickable { pick(i) }.padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(40.dp, 30.dp).background(
+        Column(Modifier.weight(1f).clickable { pick(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(42.dp, 32.dp).background(
                 if (i == page) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else Color.Transparent,
-                RoundedCornerShape(14.dp)), Alignment.Center) {
-                Icon(icon, name, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+                RoundedCornerShape(16.dp)), Alignment.Center) {
+                Icon(icon, name, tint = MaterialTheme.colorScheme.onSurface)
             }
-            Text(name, fontSize = 9.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface)
+            Text(name, fontSize = 10.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
         }
     }
     Column {
         if (Prefs.fox) {
-            val size = Prefs.foxSize.coerceAtMost(84).dp
+            val size = Prefs.foxSize.coerceAtMost(130).dp
             val v = p.value
             val air = v < 0.86f
             val right = to >= from
-            Fox(air, 0f, Modifier.offset(
-                x = androidx.compose.ui.unit.lerp(from, to, v) - size / 2,
-                y = (-sin(PI * v).toFloat() * 26 + if (page == 4) -8f else 0f).dp
-            ).size(size).graphicsLayer {
-                if (air) {
-                    scaleX = if (right) 1f else -1f
-                    rotationZ = (v - 0.45f) * 55f * (if (right) 1 else -1)
-                } else {
-                    val squash = sin(PI * (v - 0.86f) / 0.14f).toFloat() * 0.1f
-                    scaleY = 1f - squash; scaleX = 1f + squash
-                }
+            Fox(air, 0f, Modifier.offset(x = androidx.compose.ui.unit.lerp(from, to, v) - size / 2,
+                y = (-sin(PI * v).toFloat() * 60 + if (page == 4) -14f else 0f).dp).size(size).graphicsLayer {
+                if (air) { scaleX = if (right) 1f else -1f; rotationZ = (v - 0.45f) * 70f * (if (right) 1 else -1) }
+                else { val squash = sin(PI * (v - 0.86f) / 0.14f).toFloat() * 0.14f; scaleY = 1f - squash; scaleX = 1f + squash }
             })
         }
         Box(Modifier.fillMaxWidth()) {
@@ -155,21 +146,22 @@ fun FoxBar(page: Int, glass: GraphicsLayer, onPick: (Int) -> Unit) = BoxWithCons
                     Row(Modifier.weight(1f)) {
                         Item(0, "График", Icons.Rounded.DateRange)
                         Item(1, "Деньги", Icons.Rounded.ShoppingCart)
+                        Item(2, "Дела", Icons.Rounded.Edit)
                     }
                     Spacer(Modifier.width(middle))
                     Row(Modifier.weight(1f)) {
-                        Item(2, "Карты", Icons.Rounded.Place)
-                        Item(3, "Ещё", Icons.Rounded.Settings)
+                        Item(3, "Карты", Icons.Rounded.Place)
+                        Item(5, "Ещё", Icons.Rounded.Settings)
                     }
                 }
             }
-            Box(Modifier.align(Alignment.TopCenter).size(60.dp)
+            Box(Modifier.align(Alignment.TopCenter).size(70.dp)
                 .shadow(10.dp, androidx.compose.foundation.shape.CircleShape)
                 .background(Brush.verticalGradient(listOf(Color(0xFFFFE3C4), Color(0xFFFFA45C))))
                 .border(if (page == 4) 3.dp else 1.5.dp, Color.White, androidx.compose.foundation.shape.CircleShape)
                 .combinedClickable(onClick = { pick(4) }, onLongClick = {
                     context.startActivity(android.content.Intent(context, VoiceActivity::class.java))
-                }), Alignment.Center) { Listener(false, Modifier.size(52.dp)) }
+                }), Alignment.Center) { Listener(false, Modifier.size(62.dp)) }
         }
     }
 }
