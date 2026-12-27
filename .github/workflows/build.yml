@@ -14,8 +14,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: List V7
-        run: find ShiftCalendar -name "V7*.kt"
+      - name: Check V7
+        run: |
+          echo "PWD: $(pwd)"
+          find ShiftCalendar -name "V7.kt"
+          head -n 5 ShiftCalendar/app/src/main/java/com/example/shift/V7.kt
       - name: Build
         run: |
           rm -rf ShiftCalendar/.gradle ShiftCalendar/build ShiftCalendar/app/build
