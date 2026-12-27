@@ -47,7 +47,7 @@ fun Backdrop() {
 }
 
 fun Modifier.glassBar(): Modifier {
-    val shape = RoundedCornerShape(if (Prefs.skin == 0) 24.dp else skins[Prefs.skin].radius.dp)
+    val shape = RoundedCornerShape(if (Prefs.skin == 0) 36.dp else skins[Prefs.skin].radius.dp)
     val base = if (Prefs.dark) Color(0xFF121A20) else Color.White
     return clip(shape).background(Brush.verticalGradient(listOf(base.copy(alpha = 0.25f), base.copy(alpha = 0.55f))))
         .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.6f), Color.White.copy(alpha = 0.08f))), shape)
