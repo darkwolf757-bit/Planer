@@ -7,7 +7,6 @@ import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.compose.animation.core.*
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -234,9 +233,9 @@ fun NotesTab(data: AppData) {
                 else -> true
             }
         }.sortedBy { it.date }.forEach { n ->
-            Card({ edit = n }, Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            Card({ edit = n }, Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 colors = CardDefaults.cardColors(Color(palette[n.color]).copy(alpha = 0.22f))) {
-                Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (n.task) Checkbox(n.done, { v -> update(notes.map { if (it.id == n.id) it.copy(done = v) else it }) })
                     Column {
                         Text(n.text, textDecoration = if (n.done) TextDecoration.LineThrough else null)
@@ -291,41 +290,31 @@ fun NotesTab(data: AppData) {
 fun Section(title: String, start: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     var open by remember { mutableStateOf(start) }
     Zone {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 4.dp, vertical = 1.dp)) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(if (open) "▲" else "▼", style = MaterialTheme.typography.labelSmall)
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(8.dp)) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(if (open) "▲" else "▼")
         }
-        if (open) Column(Modifier.padding(horizontal = 4.dp), content = content)
+        if (open) Column(Modifier.padding(horizontal = 8.dp), content = content)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Pick(title: String, names: List<String>, selected: Int, onPick: (Int) -> Unit) {
-    Text(title, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.labelSmall)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        names.forEachIndexed { i, n ->
-            FilterChip(
-                selected = i == selected,
-                onClick = { onPick(i) },
-                label = { Text(n, style = MaterialTheme.typography.labelSmall) },
-                modifier = Modifier.height(26.dp)
-            )
-        }
+    Text(title, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        names.forEachIndexed { i, n -> FilterChip(i == selected, { onPick(i) }, { Text(n) }) }
     }
 }
 
 @Composable
 private fun Toggle(title: String, hint: String, on: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 6.dp)) {
-            Text(title, style = MaterialTheme.typography.bodySmall)
-            if (hint.isNotEmpty()) Text(hint, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title)
+            if (hint.isNotEmpty()) Text(hint, style = MaterialTheme.typography.bodySmall)
         }
-        Switch(checked = on, onCheckedChange = change, modifier = Modifier.scale(0.75f))
+        Switch(on, change)
     }
 }
 
