@@ -41,12 +41,5 @@
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths" />
         </provider>
-        <activity-alias android:name=".FoxLauncher" android:targetActivity=".VoiceActivity" android:label="Лис"
-            android:icon="@mipmap/ic_launcher" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
     </application>
 </manifest>
