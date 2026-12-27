@@ -133,7 +133,7 @@ fun App() {
             } else if (tab == 4) {
                 FoxAgent(data)
             }
-            if (tab != 2) Spacer(Modifier.height(150.dp))
+            if (tab != 2) Spacer(Modifier.height(190.dp))
         }
         }
     }
