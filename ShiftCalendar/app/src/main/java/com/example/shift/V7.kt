@@ -69,7 +69,6 @@ fun Money(data: AppData, onAdd: (LocalDate) -> Unit, onDelete: (Op) -> Unit) {
     val expense = group(ops.filter { it.amount < 0 })
     val i = income.sumOf { it.second }
     val e = expense.sumOf { it.second }
-    Text("NEW-ZONE", color = Color.Red)
     Zone {
         Choice(listOf("День", "Неделя", "Месяц", "Год"), period) { period = it }
         Row { TextButton({ move(-1) }) { Text("‹") }; Text("$from — $to", Modifier.weight(1f)); TextButton({ move(1) }) { Text("›") } }
