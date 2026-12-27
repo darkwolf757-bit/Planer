@@ -102,7 +102,6 @@ fun WeatherScreen(startLat: Double, startLon: Double, close: () -> Unit) {
             Text("ощущается как $feels°", fontSize = 18.sp, color = Color.White.copy(alpha = 0.65f))
             Text(summary, fontSize = 20.sp, lineHeight = 24.sp)
 
-            // Лента по часам — сразу под строкой про осадки
             val daily = o.getJSONObject("daily")
             val sun = listOf("sunrise" to "восход", "sunset" to "закат").flatMap { (key, name) ->
                 val a = daily.getJSONArray(key)
@@ -120,7 +119,6 @@ fun WeatherScreen(startLat: Double, startLon: Double, close: () -> Unit) {
                 }
             }
 
-            // Компактные карточки показателей
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Card2(Modifier.weight(1f)) {
                     Text("☁️", fontSize = 20.sp)
